@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Event POS</string>
+    <string name="hello_world">EventFlow POS - Hello World</string>
+    <string name="btn_scan_bluetooth">Buscar Impressoras Bluetooth</string>
+    <string name="btn_print_test">Imprimir Teste</string>
+    <string name="no_devices_found">Nenhum dispositivo Bluetooth pareado encontrado.</string>
+    <string name="perm_required">Permissão necessária para buscar a impressora</string>
+</resources>

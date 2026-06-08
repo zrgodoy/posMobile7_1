@@ -1,0 +1,46 @@
+/* Local Inter font loader
+   Place downloaded Inter .woff2 files into ../fonts/
+   Required files (recommended):
+     - Inter-Regular.woff2 (400)
+     - Inter-SemiBold.woff2 (600)
+     - Inter-Bold.woff2 (700)
+     - Inter-ExtraBold.woff2 (800)
+
+   Download from https://rsms.me/inter/ or Google Fonts (export woff2) and copy here.
+*/
+
+@font-face {
+  font-family: 'Inter';
+  src: url('../fonts/Inter-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Inter';
+  src: url('../fonts/Inter-SemiBold.ttf') format('truetype');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Inter';
+  src: url('../fonts/Inter-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Inter';
+  src: url('../fonts/Inter-ExtraBold.ttf') format('truetype');
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Apply as default */
+:root { --ui-font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; }
+body { font-family: var(--ui-font); }

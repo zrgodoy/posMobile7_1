@@ -1,0 +1,2166 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>Conexões & Periféricos - EventFlow POS</title>
+  <link rel="icon" type="image/png" href="../imgs/favicon.png" />
+  
+  <!-- Bootstrap 5.3 CSS (Local) -->
+  <link href="css/bootstrap.min.css" rel="stylesheet">
+  
+  <!-- Font Awesome Icons (Local) -->
+  <link rel="stylesheet" href="css/all.min.css">
+  
+  <!-- AOS Animation Library -->
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+  
+  <style>
+    :root {
+      --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      --glass-bg: rgba(255, 255, 255, 0.95);
+      --shadow-soft: 0 8px 32px rgba(0, 0, 0, 0.08);
+      --shadow-hover: 0 12px 48px rgba(0, 0, 0, 0.12);
+      --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      background-attachment: fixed;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Glass Morphism Header */
+    .glass-header {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px) saturate(180%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      animation: slideDown 0.5s ease-out;
+    }
+
+    @keyframes slideDown {
+      from { transform: translateY(-100%); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    /* Card Enhancements */
+    .card {
+      border: none;
+      border-radius: 20px;
+      overflow: hidden;
+      transition: var(--transition-smooth);
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(10px);
+    }
+
+    .card:hover {
+      transform: translateY(-8px) scale(1.02);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .card-header {
+      background: var(--primary-gradient);
+      border: none;
+      padding: 1.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card-header::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+      animation: shimmer 3s infinite;
+    }
+
+    @keyframes shimmer {
+      0%, 100% { transform: translate(0, 0); }
+      50% { transform: translate(-30%, -30%); }
+    }
+
+    /* Animated Status Badges */
+    .status-badge {
+      position: relative;
+      overflow: hidden;
+      border-radius: 50px;
+      font-weight: 600;
+      animation: fadeInUp 0.5s ease-out;
+    }
+
+    .status-badge::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+      transition: left 0.5s;
+    }
+
+    .status-badge:hover::before {
+      left: 100%;
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Pulsing Dot Animation */
+    @keyframes pulse-wave {
+      0% {
+        box-shadow: 0 0 0 0 rgba(40, 167, 69, 0.7);
+      }
+      70% {
+        box-shadow: 0 0 0 10px rgba(40, 167, 69, 0);
+      }
+      100% {
+        box-shadow: 0 0 0 0 rgba(40, 167, 69, 0);
+      }
+    }
+
+    .pulse-dot {
+      animation: pulse-wave 2s infinite;
+    }
+
+    /* Button Ripple Effect */
+    .btn {
+      position: relative;
+      overflow: hidden;
+      transition: var(--transition-smooth);
+    }
+
+    .btn::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.5);
+      transform: translate(-50%, -50%);
+      transition: width 0.6s, height 0.6s;
+    }
+
+    .btn:active::before {
+      width: 300px;
+      height: 300px;
+    }
+
+    /* Device Info Cards */
+    .device-info {
+      background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+      border-left: 4px solid #667eea;
+      border-radius: 12px;
+      padding: 1.25rem;
+      position: relative;
+      overflow: hidden;
+      transition: var(--transition-smooth);
+    }
+
+    .device-info:hover {
+      transform: translateX(4px);
+      box-shadow: -4px 0 12px rgba(102, 126, 234, 0.2);
+    }
+
+    /* Printer/Device Selection Cards */
+    .device-card {
+      cursor: pointer;
+      transition: var(--transition-smooth);
+      border: 2px solid #dee2e6;
+      border-radius: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .device-card::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(102, 126, 234, 0.1), transparent);
+      transition: left 0.5s;
+    }
+
+    .device-card:hover::after {
+      left: 100%;
+    }
+
+    .device-card:hover {
+      border-color: #667eea;
+      transform: scale(1.03);
+      box-shadow: 0 8px 24px rgba(102, 126, 234, 0.2);
+    }
+
+    .device-card.selected {
+      border-color: #667eea;
+      border-width: 3px;
+      background: linear-gradient(135deg, #f0f3ff 0%, #e8ebff 100%);
+      box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+    }
+
+    .device-card.selected .fa-circle-check {
+      color: #28a745;
+      animation: scaleIn 0.3s ease-out;
+    }
+
+    @keyframes scaleIn {
+      0% { transform: scale(0); }
+      50% { transform: scale(1.2); }
+      100% { transform: scale(1); }
+    }
+
+    /* Skeleton Loader */
+    .skeleton {
+      background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+      background-size: 200% 100%;
+      animation: loading 1.5s infinite;
+      border-radius: 8px;
+    }
+
+    @keyframes loading {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* Progress Bar Animation */
+    .progress {
+      height: 6px;
+      border-radius: 10px;
+      overflow: visible;
+    }
+
+    .progress-bar {
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(102, 126, 234, 0.4);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .progress-bar::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      right: 0;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+      animation: shimmer-progress 2s infinite;
+    }
+
+    @keyframes shimmer-progress {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+
+    /* Custom Spinner */
+    .spinner-custom {
+      width: 40px;
+      height: 40px;
+      border: 4px solid rgba(102, 126, 234, 0.2);
+      border-top-color: #667eea;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Icon Animations */
+    .icon-bounce {
+      animation: bounce 2s infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    /* Fade In Animations */
+    .fade-in {
+      animation: fadeIn 0.6s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: rgba(102, 126, 234, 0.5);
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(102, 126, 234, 0.7);
+    }
+
+    /* Toast Positioning */
+    .toast-container {
+      z-index: 9999;
+    }
+
+    /* Modal Animations */
+    .modal.fade .modal-dialog {
+      transform: scale(0.8) translateY(-100px);
+      transition: transform 0.3s ease-out;
+    }
+
+    .modal.show .modal-dialog {
+      transform: scale(1) translateY(0);
+    }
+
+    .wisepad-live-box {
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      background: #f8fafc;
+      padding: 0.75rem;
+      margin-top: 0.75rem;
+    }
+
+    .wisepad-timeline {
+      max-height: 160px;
+      overflow-y: auto;
+      margin: 0;
+      padding-left: 1rem;
+      font-size: 0.82rem;
+      color: #334155;
+    }
+
+    .wisepad-timeline li {
+      margin-bottom: 0.28rem;
+    }
+
+    .wisepad-firmware-wrap {
+      border: 1px dashed #93c5fd;
+      background: #eff6ff;
+      border-radius: 10px;
+      padding: 0.65rem;
+      margin-top: 0.75rem;
+    }
+
+    .wisepad-firmware-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: #1e3a8a;
+      margin-bottom: 0.4rem;
+    }
+
+    .wisepad-firmware-warning {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      background: #fef3c7;
+      border: 1px solid #f59e0b;
+      border-radius: 7px;
+      padding: 7px 10px;
+      font-size: 0.79rem;
+      font-weight: 600;
+      color: #78350f;
+      line-height: 1.4;
+    }
+
+    .wisepad-firmware-warning-icon {
+      font-size: 1rem;
+      flex-shrink: 0;
+      line-height: 1.3;
+    }
+
+    .baseurl-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(4px);
+      z-index: 3000;
+    }
+
+    .baseurl-modal-backdrop.show {
+      display: flex;
+    }
+
+    .baseurl-modal {
+      width: min(560px, 100%);
+      border-radius: 20px;
+      background: #fff;
+      box-shadow: 0 24px 80px rgba(15, 23, 42, 0.35);
+      overflow: hidden;
+      animation: fadeIn 0.22s ease-out;
+    }
+
+    .baseurl-modal-header,
+    .baseurl-modal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 1rem 1.1rem;
+    }
+
+    .baseurl-modal-header {
+      background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 100%);
+      color: #fff;
+    }
+
+    .baseurl-modal-body {
+      padding: 1.1rem;
+    }
+
+    .baseurl-domain-input {
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .baseurl-help {
+      display: block;
+      margin-top: 0.55rem;
+      color: #64748b;
+      font-size: 0.85rem;
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <!-- HEADER -->
+  <div class="glass-header py-3">
+    <div class="container-fluid px-4">
+      <div class="d-flex justify-content-between align-items-center">
+        <h1 class="h4 mb-0 fw-bold">
+          <i class="fas fa-plug me-2"></i>Conexões & Periféricos
+        </h1>
+        <button class="btn btn-sm btn-outline-primary" onclick="goBack()">
+          <i class="fas fa-arrow-left me-1"></i>Voltar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTAINER -->
+  <div class="container py-4" data-aos="fade-up">
+
+    <!-- AUTO-CHECK CARD: visible on load, hidden after result -->
+    <div id="auto-check-card" class="card mb-4" style="border: 2px solid rgba(102,126,234,0.4);">
+      <div class="card-body text-center py-4">
+        <div id="auto-check-spinner" class="mb-3">
+          <span class="spinner-border text-primary" style="width:2.5rem;height:2.5rem;" role="status"></span>
+        </div>
+        <h5 id="auto-check-title" class="mb-1">Connecting to WisePad…</h5>
+        <p id="auto-check-msg" class="text-muted mb-3" style="font-size:.9rem;">Waiting for card reader… <span id="auto-check-countdown">10</span>s</p>
+        <div id="auto-check-skip" class="d-none">
+          <button class="btn btn-sm btn-outline-primary" onclick="restartAutoCheck()">
+            <i class="fas fa-rotate-right me-1"></i>Reiniciar busca
+          </button>
+          <button class="btn btn-sm btn-outline-secondary" onclick="hideAutoCheck()">
+            <i class="fas fa-tools me-1"></i>Configure manually
+          </button>
+        </div>
+      </div>
+    </div>
+    
+    <!-- DEVICE CONFIGURATION CARD -->
+    <div class="card mb-4" data-aos="fade-up" data-aos-delay="100">
+      <div class="card-header text-white">
+        <h5 class="mb-0">
+          <i class="fas fa-mobile-alt me-2"></i>Informações do Dispositivo
+        </h5>
+      </div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="device-info">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="fw-semibold text-secondary">
+                  <i class="fas fa-fingerprint me-2"></i>Device ID:
+                </span>
+                <span class="badge bg-primary" id="config-device-id">—</span>
+              </div>
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="fw-semibold text-secondary">
+                  <i class="fas fa-server me-2"></i>URL Base:
+                </span>
+                <code class="text-muted small" id="config-base-url">—</code>
+              </div>
+              <div class="d-flex justify-content-between align-items-center">
+                <span class="fw-semibold text-secondary">
+                  <i class="fas fa-circle-check me-2"></i>Status:
+                </span>
+                <span class="badge bg-success" id="config-status">
+                  <span class="spinner-border spinner-border-sm me-1" role="status"></span>
+                  Carregando...
+                </span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="col-md-6">
+            <div class="device-info">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="fw-semibold text-secondary">
+                  <i class="fas fa-users me-2"></i>Grupo:
+                </span>
+                <span class="text-dark" id="config-group-name">—</span>
+              </div>
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="fw-semibold text-secondary">
+                  <i class="fas fa-store me-2"></i>Loja:
+                </span>
+                <span class="text-dark" id="config-store-name">—</span>
+              </div>
+              <div class="d-flex justify-content-between align-items-center">
+                <span class="fw-semibold text-secondary">
+                  <i class="fas fa-user-tie me-2"></i>Vendedor ID:
+                </span>
+                <span class="badge bg-info" id="config-seller-id">—</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="mt-3">
+          <button class="btn btn-sm btn-outline-secondary" onclick="refreshDeviceInfo()">
+            <i class="fas fa-sync-alt me-1"></i>Atualizar Informações
+          </button>
+          <button class="btn btn-sm btn-outline-primary ms-2" onclick="openBaseUrlModal()">
+            <i class="fas fa-globe me-1"></i>Alterar URL Base
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- WISEPAD CARD -->
+    <div class="card" data-aos="fade-up" data-aos-delay="200">
+      <div class="card-header text-white">
+        <h5 class="mb-0">
+          <i class="fas fa-credit-card me-2"></i>WisePad 3 (Leitor de Cartões)
+        </h5>
+      </div>
+      <div class="card-body">
+        <div id="wisepad-status" class="badge bg-danger mb-3">
+          <i class="fas fa-circle me-1"></i>Desconectado
+        </div>
+
+        <div id="wisepad-info" class="device-info d-none">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="fw-semibold text-secondary">
+              <i class="fas fa-laptop me-2"></i>Modelo:
+            </span>
+            <span class="text-dark" id="wisepad-model">—</span>
+          </div>
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="fw-semibold text-secondary">
+              <i class="fas fa-barcode me-2"></i>Serial:
+            </span>
+            <code class="text-muted small" id="wisepad-serial">—</code>
+          </div>
+          <div class="d-flex justify-content-between align-items-center">
+            <span class="fw-semibold text-secondary">
+              <i class="fas fa-battery-three-quarters me-2"></i>Bateria:
+            </span>
+            <span class="text-dark" id="wisepad-battery">—</span>
+          </div>
+        </div>
+
+        <p class="text-muted small mb-3">
+          <i class="fas fa-info-circle me-1"></i>
+          O WisePad 3 é necessário para processar pagamentos com cartão. 
+          Certifique-se de que o dispositivo está ligado e com Bluetooth ativado.
+        </p>
+
+        <div class="d-flex gap-2 flex-wrap">
+          <button id="btn-discover-wisepad" class="btn btn-primary" onclick="discoverWisePad()">
+            <i class="fas fa-search me-1"></i>Descobrir Dispositivos
+          </button>
+          <button id="btn-disconnect-wisepad" class="btn btn-danger d-none" onclick="disconnectWisePad()">
+            <i class="fas fa-times me-1"></i>Desconectar
+          </button>
+        </div>
+
+        <!-- Lista de readers descobertos -->
+        <div id="wisepad-readers-list" class="mt-3 d-none">
+          <h6 class="text-muted mb-2">
+            <i class="fas fa-list me-1"></i>Dispositivos Encontrados:
+          </h6>
+          <div id="wisepad-readers-container"></div>
+        </div>
+
+        <div id="wisepad-message" class="alert alert-info d-none mt-3 mb-0">
+          Aguardando ação...
+        </div>
+
+        <div id="wisepad-firmware-progress-wrap" class="wisepad-firmware-wrap d-none" aria-live="polite">
+          <div class="wisepad-firmware-meta">
+            <span id="wisepad-firmware-stage">Atualização de firmware em andamento...</span>
+            <span id="wisepad-firmware-percent">--%</span>
+          </div>
+          <div class="progress" style="height: 10px;">
+            <div id="wisepad-firmware-progress" class="progress-bar progress-bar-striped progress-bar-animated bg-info"
+              role="progressbar" style="width: 0%" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">0%</div>
+          </div>
+          <div id="wisepad-firmware-warning" class="wisepad-firmware-warning mt-2">
+            <span class="wisepad-firmware-warning-icon">⚠️</span>
+            <span>Não desconecte o WisePad, não saia do app e não feche esta tela até a atualização concluir.</span>
+          </div>
+        </div>
+
+        <div class="wisepad-live-box" aria-live="polite">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <strong class="text-secondary"><i class="fas fa-wave-square me-1"></i>Status em tempo real</strong>
+            <small id="wisepad-last-update-at" class="text-muted">sem eventos</small>
+          </div>
+          <ul id="wisepad-status-timeline" class="wisepad-timeline">
+            <li>Aguardando eventos do WisePad...</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- PRINTER CARD -->
+    <div class="card" data-aos="fade-up" data-aos-delay="300">
+      <div class="card-header text-white">
+        <h5 class="mb-0">
+          <i class="fas fa-print me-2"></i>Impressora Bluetooth
+        </h5>
+      </div>
+      <div class="card-body">
+        <div id="printer-status" class="badge bg-secondary mb-3">
+          <i class="fas fa-circle me-1"></i>Nenhuma selecionada
+        </div>
+
+        <p class="text-muted small mb-3">
+          <i class="fas fa-info-circle me-1"></i>
+          Conecte uma impressora térmica via Bluetooth para imprimir recibos.
+        </p>
+
+        <div class="d-flex gap-2 flex-wrap mb-3">
+          <button id="btn-list-printers" class="btn btn-primary" onclick="listPrinters()">
+            <i class="fas fa-search me-1"></i>Listar Impressoras
+          </button>
+          <button id="btn-test-print" class="btn btn-success d-none" onclick="testPrint()">
+            <i class="fas fa-flask me-1"></i>Testar Impressão
+          </button>
+        </div>
+
+        <ul id="printer-list" class="list-unstyled d-none"></ul>
+
+        <div id="printer-message" class="alert alert-info d-none mb-0">
+          Clique em "Listar Impressoras" para ver dispositivos disponíveis.
+        </div>
+      </div>
+    </div>
+
+    <!-- SAVE CONFIG -->
+    <div class="card" data-aos="fade-up" data-aos-delay="400">
+      <div class="card-header text-white">
+        <h5 class="mb-0">
+          <i class="fas fa-save me-2"></i>Salvar Configurações
+        </h5>
+      </div>
+      <div class="card-body">
+        <p class="text-muted small mb-3">
+          <i class="fas fa-info-circle me-1"></i>
+          Após conectar o WisePad e selecionar a impressora, salve as configurações para uso futuro.
+        </p>
+
+        <button id="btn-save-config" class="btn btn-success btn-lg w-100" onclick="saveConfig()">
+          <i class="fas fa-save me-2"></i>Salvar e Continuar
+        </button>
+
+        <div id="save-message" class="alert alert-success d-none mt-3 mb-0">
+          <i class="fas fa-check-circle me-2"></i>Configurações salvas com sucesso!
+        </div>
+      </div>
+    </div>
+
+    <div id="baseurl-modal-backdrop" class="baseurl-modal-backdrop" aria-hidden="true">
+      <div class="baseurl-modal" role="dialog" aria-modal="true" aria-labelledby="baseurl-modal-title">
+        <div class="baseurl-modal-header">
+          <div>
+            <h5 id="baseurl-modal-title" class="mb-0">Alterar URL Base</h5>
+            <small style="opacity:0.85;">Digite apenas o dominio do novo servidor</small>
+          </div>
+          <button type="button" class="btn btn-sm btn-light" onclick="closeBaseUrlModal()" aria-label="Fechar modal">
+            <i class="fas fa-xmark"></i>
+          </button>
+        </div>
+        <div class="baseurl-modal-body">
+          <label for="baseurl-domain-input" class="form-label fw-semibold mb-2">Dominio e caminho do servidor</label>
+          <div class="input-group">
+            <span class="input-group-text">https://</span>
+            <input id="baseurl-domain-input" type="text" class="form-control baseurl-domain-input" placeholder="ex.: zrgpro.com/eventflow" inputmode="url" autocomplete="off" />
+          </div>
+          <small class="baseurl-help">O caminho atual do app sera preservado automaticamente. Se o novo servidor usar raiz diferente, use o fluxo de configuracao completa.</small>
+          <div id="baseurl-modal-message" class="alert alert-info d-none mt-3 mb-0"></div>
+        </div>
+        <div class="baseurl-modal-footer">
+          <button type="button" class="btn btn-outline-secondary" onclick="closeBaseUrlModal()">Cancelar</button>
+          <button type="button" class="btn btn-primary" onclick="saveBaseUrlFromModal()">
+            <i class="fas fa-save me-1"></i>Salvar e recarregar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ========================================
+    // AUTO-CHECK: polls WisePad + printer, redirects to login when ready
+    // ========================================
+    const AUTO_CHECK_TIMEOUT_MS = 25000; // 25s — Bluetooth pode demorar no boot
+    const AUTO_CHECK_POLL_MS    = 700;   // poll a cada 700ms
+    const AUTO_DISCOVERY_RETRY_INTERVAL_MS = 8000;
+    const AUTO_DISCOVERY_MAX_ATTEMPTS = 3;
+    const PAGE_VERSION = '1.0.4';
+    const QUERY_PARAMS = new URLSearchParams(window.location.search || '');
+    const CONNECTION_SOURCE = String(QUERY_PARAMS.get('source') || '').trim().toLowerCase();
+    const MANUAL_CONFIG_MODE = CONNECTION_SOURCE === 'printer_config' || CONNECTION_SOURCE === 'settings';
+    const STARTUP_MODE = !MANUAL_CONFIG_MODE;
+    let autoCheckDone      = false;
+    let autoCheckTimer     = null;
+    let autoCheckExpiry    = 0;
+    let autoDiscoveryAttempts = 0;
+    let autoDiscoveryLastRequestAt = 0;
+    let lastSavedReaderSerial = '';
+    let autoConnectInFlightSerial = '';
+    let lastDiscoveredReaders = [];
+    let currentBaseUrl = '';
+
+    function normalizeReaderSerial(serial) {
+      return String(serial || '').trim().toUpperCase();
+    }
+
+    function getSavedReaderSerial() {
+      try {
+        if (typeof AndroidPOS !== 'undefined' && typeof AndroidPOS.getLastReaderSerial === 'function') {
+          return normalizeReaderSerial(AndroidPOS.getLastReaderSerial());
+        }
+      } catch (e) {
+        console.warn('[WP][AUTO] getLastReaderSerial error:', e);
+      }
+      return '';
+    }
+
+    function setAutoCheckPresentation(title, message, iconHtml, showActions = false) {
+      const card = document.getElementById('auto-check-card');
+      const titleEl = document.getElementById('auto-check-title');
+      const msgEl = document.getElementById('auto-check-msg');
+      const spinEl = document.getElementById('auto-check-spinner');
+      const skipEl = document.getElementById('auto-check-skip');
+
+      if (card) card.style.display = '';
+      if (titleEl) titleEl.textContent = title || '';
+      if (msgEl) msgEl.textContent = message || '';
+      if (spinEl && iconHtml) spinEl.innerHTML = iconHtml;
+      if (skipEl) skipEl.classList.toggle('d-none', !showActions);
+    }
+
+    function finishAutoCheckForManualSetup(title, message, iconHtml) {
+      autoCheckDone = true;
+      clearTimeout(autoCheckTimer);
+      setAutoCheckPresentation(
+        title,
+        message,
+        iconHtml || '<i class="fas fa-circle-info fa-2x text-primary"></i>',
+        true
+      );
+    }
+
+    function requestWisePadDiscovery(reason) {
+      try {
+        // ⛔ BLOQUEAR qualquer discovery se uma conexão está em flight
+        if (autoConnectInFlightSerial) {
+          console.warn('[WP] ⛔ requestWisePadDiscovery BLOQUEADO: conexão em flight para ' + autoConnectInFlightSerial);
+          return false;
+        }
+
+        if (typeof AndroidPOS === 'undefined' || typeof AndroidPOS.discoverReaders !== 'function') {
+          console.warn('[WP][AUTO] discoverReaders indisponivel');
+          return false;
+        }
+
+        autoDiscoveryAttempts += 1;
+        autoDiscoveryLastRequestAt = Date.now();
+        console.log('[WP][AUTO] discovery attempt #' + autoDiscoveryAttempts + ' reason=' + reason + ' saved=' + (lastSavedReaderSerial || 'none'));
+        AndroidPOS.discoverReaders();
+        return true;
+      } catch (e) {
+        console.warn('[WP][AUTO] discoverReaders error:', e);
+        return false;
+      }
+    }
+
+    function maybeRetryWisePadDiscovery(now) {
+      if (autoCheckDone || MANUAL_CONFIG_MODE || wisePadConnected || wisePadFirmwareFlowActive) return;
+      if (autoConnectInFlightSerial) {
+        console.log('[WP] maybeRetryWisePadDiscovery bloqueado: autoConnectInFlightSerial=' + autoConnectInFlightSerial);
+        return;
+      }
+      if (lastDiscoveredReaders.length > 0) return;
+      if (autoDiscoveryAttempts >= AUTO_DISCOVERY_MAX_ATTEMPTS) return;
+      if ((now - autoDiscoveryLastRequestAt) < AUTO_DISCOVERY_RETRY_INTERVAL_MS) return;
+
+      console.log('[WP] maybeRetryWisePadDiscovery: acionando retry #' + (autoDiscoveryAttempts + 1));
+      const triggered = requestWisePadDiscovery('poll_retry');
+      if (triggered) {
+        showMessage(
+          'wisepad-message',
+          '🔄 Nova tentativa de busca do WisePad em andamento (' + autoDiscoveryAttempts + '/' + AUTO_DISCOVERY_MAX_ATTEMPTS + ')...',
+          'info'
+        );
+      }
+    }
+
+    function maybeAutoConnectSavedReader(readers) {
+      const savedSerial = lastSavedReaderSerial || getSavedReaderSerial();
+      if (!savedSerial || !Array.isArray(readers) || readers.length === 0) {
+        return false;
+      }
+
+      const matchedReader = readers.find(reader => normalizeReaderSerial(reader && reader.serialNumber) === savedSerial);
+      console.log('[WP][AUTO] evaluate readers: saved=' + savedSerial + ' found=' + !!matchedReader + ' inFlight=' + (autoConnectInFlightSerial || 'none'));
+
+      if (!matchedReader) {
+        return false;
+      }
+
+      if (autoConnectInFlightSerial === savedSerial || wisePadConnected) {
+        console.log('[WP][AUTO] auto-connect ja em andamento/estabelecido para ' + savedSerial);
+        return true;
+      }
+
+      console.log('[WP][AUTO] match encontrado para ultimo WisePad salvo: ' + savedSerial + ' -> conectando');
+      connectToReader(matchedReader.serialNumber, { automatic: true, source: 'saved_reader_match' });
+      return true;
+    }
+
+    function startAutoCheck() {
+      console.log('[WP] ▶️ startAutoCheck BEGIN');
+      autoCheckExpiry    = Date.now() + AUTO_CHECK_TIMEOUT_MS;
+      autoDiscoveryAttempts = 0;
+      autoDiscoveryLastRequestAt = 0;
+      autoConnectInFlightSerial = '';
+      lastDiscoveredReaders = [];
+      lastSavedReaderSerial = getSavedReaderSerial();
+
+      console.log('[WP] startAutoCheck: AUTO_CHECK_TIMEOUT_MS=' + AUTO_CHECK_TIMEOUT_MS + 'ms');
+      console.log('[WP] startAutoCheck: lastSavedReaderSerial="' + lastSavedReaderSerial + '"');
+      setAutoCheckPresentation(
+        lastSavedReaderSerial ? 'Conectando ao WisePad salvo...' : 'Buscando WisePad...',
+        lastSavedReaderSerial
+          ? 'Procurando o ultimo WisePad salvo (' + lastSavedReaderSerial + ') e a impressora configurada.'
+          : 'Nenhum WisePad salvo. Vamos buscar leitores disponiveis e aguardar selecao.',
+        '<span class="spinner-border text-primary" style="width:2.5rem;height:2.5rem;" role="status"></span>',
+        false
+      );
+
+      if (!requestWisePadDiscovery('startup')) {
+        console.error('[WP] ❌ requestWisePadDiscovery falhou em startup');
+        finishAutoCheckForManualSetup(
+          'Busca indisponivel',
+          'Nao foi possivel iniciar a busca do WisePad automaticamente.',
+          '<i class="fas fa-triangle-exclamation fa-2x text-warning"></i>'
+        );
+        return;
+      }
+
+      pollAutoCheck();
+    }
+
+    function restartAutoCheck() {
+      console.log('[WP][AUTO] restartAutoCheck acionado pelo usuario');
+      autoCheckDone = false;
+      clearTimeout(autoCheckTimer);
+      startAutoCheck();
+    }
+
+    function pollAutoCheck() {
+      if (autoCheckDone) return;
+
+      const now       = Date.now();
+      const remaining = Math.max(0, Math.ceil((autoCheckExpiry - now) / 1000));
+
+      const countdownEl = document.getElementById('auto-check-countdown');
+      if (countdownEl) countdownEl.textContent = remaining;
+
+      if (checkAndAutoRedirect()) return; // success — done
+
+      maybeRetryWisePadDiscovery(now);
+
+      if (now >= autoCheckExpiry) {
+        console.warn('[WP] ⏱️ AUTO-CHECK TIMEOUT: WisePad não respondeu em ' + AUTO_CHECK_TIMEOUT_MS + 'ms, autoDiscoveryAttempts=' + autoDiscoveryAttempts);
+        finishAutoCheckForManualSetup(
+          'WisePad nao encontrado',
+          'Nao encontramos o WisePad apos ' + autoDiscoveryAttempts + ' tentativa(s). Reinicie a busca ou escolha manualmente abaixo.',
+          '<i class="fas fa-exclamation-triangle fa-2x text-warning"></i>'
+        );
+        return;
+      }
+
+      autoCheckTimer = setTimeout(pollAutoCheck, AUTO_CHECK_POLL_MS);
+    }
+
+    // force=true: ignora autoCheckDone (usado pelo callback onWisePadConnected após timeout)
+    function checkAndAutoRedirect(force = false) {
+      if (MANUAL_CONFIG_MODE) {
+        return false;
+      }
+
+      if (autoCheckDone && !force) return false;
+
+      // Block navigation while firmware update is in progress
+      if (wisePadFirmwareFlowActive) {
+        console.log('[WP] checkAndAutoRedirect: bloqueado — atualizacao de firmware em andamento');
+        return false;
+      }
+
+      const connected = typeof AndroidPOS !== 'undefined' &&
+                        typeof AndroidPOS.isWisePadConnected === 'function' &&
+                        AndroidPOS.isWisePadConnected();
+
+      let printerRaw = null;
+      let hasPrinter = false;
+      if (typeof AndroidPOS !== 'undefined' && typeof AndroidPOS.getSelectedPrinter === 'function') {
+        printerRaw = AndroidPOS.getSelectedPrinter();
+        hasPrinter = !!(printerRaw && printerRaw !== '' && printerRaw !== 'null');
+      }
+
+      console.log('[WP] checkAndAutoRedirect: connected=' + connected + ' hasPrinter=' + hasPrinter + ' printerRaw=' + printerRaw);
+
+      if (connected && hasPrinter) {
+        autoCheckDone = true;
+        clearTimeout(autoCheckTimer);
+        const card    = document.getElementById('auto-check-card');
+        const titleEl = document.getElementById('auto-check-title');
+        const msgEl   = document.getElementById('auto-check-msg');
+        const spinEl  = document.getElementById('auto-check-spinner');
+        const skipEl  = document.getElementById('auto-check-skip');
+        if (card)    card.style.display = '';            // garante que o card está visível
+        if (titleEl) titleEl.textContent = 'All set!';
+        if (msgEl)   msgEl.textContent   = 'WisePad connected ✔  Printer ready ✔  Redirecting…';
+        if (spinEl)  spinEl.innerHTML    = '<i class="fas fa-circle-check fa-2x text-success"></i>';
+        if (skipEl)  skipEl.classList.add('d-none');
+        setTimeout(() => { window.location.href = 'login.html'; }, 1500);
+        return true;
+      }
+
+      // Atualiza status parcial somente enquanto o polling está ativo
+      if (!autoCheckDone) {
+        const msgEl = document.getElementById('auto-check-msg');
+        if (msgEl) {
+          const remaining = Math.max(0, Math.ceil((autoCheckExpiry - Date.now()) / 1000));
+          // Durante firmware update, não enganar o usuário com mensagens de "conectando"
+          if (wisePadFirmwareFlowActive) {
+            msgEl.textContent = 'Atualização de firmware em andamento... aguarde a conclusão.';
+          } else {
+            const wpTxt  = connected  ? 'WisePad ✔' : (autoConnectInFlightSerial ? 'WisePad conectando…' : 'WisePad…');
+            const prtTxt = hasPrinter ? 'Printer ✔' : 'Printer…';
+            msgEl.textContent = wpTxt + '  ' + prtTxt + '  (' + remaining + 's, tentativa ' + autoDiscoveryAttempts + '/' + AUTO_DISCOVERY_MAX_ATTEMPTS + ')';
+          }
+        }
+      }
+
+      return false;
+    }
+
+    function hideAutoCheck() {
+      autoCheckDone = true;
+      clearTimeout(autoCheckTimer);
+      const card = document.getElementById('auto-check-card');
+      if (card) card.style.display = 'none';
+    }
+
+    function getReloadConnectionUrl() {
+      const sourceSuffix = CONNECTION_SOURCE ? '&source=' + encodeURIComponent(CONNECTION_SOURCE) : '';
+      return 'connection.html?v=' + PAGE_VERSION + sourceSuffix;
+    }
+
+    function extractDomainFromBaseUrl(baseUrl) {
+      const normalized = String(baseUrl || '').trim();
+      if (!normalized) return '';
+      try {
+        const parsed = new URL(normalized);
+        const path = String(parsed.pathname || '').replace(/\/+$/, '');
+        return parsed.hostname + (path === '/' ? '' : path);
+      } catch (e) {
+        return normalized.replace(/^https?:\/\//i, '').replace(/\/+$/, '').trim();
+      }
+    }
+
+    function getCurrentBasePath() {
+      if (!currentBaseUrl) return '';
+      try {
+        const parsed = new URL(currentBaseUrl);
+        const pathname = String(parsed.pathname || '').replace(/\/+$/, '');
+        return pathname === '/' ? '' : pathname;
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function buildBaseUrlFromDomain(domain) {
+      const normalized = String(domain || '').trim().replace(/^https?:\/\//i, '').replace(/\/+$/, '');
+      if (!normalized) return '';
+      return 'https://' + normalized;
+    }
+
+    function setBaseUrlModalMessage(message, type = 'info') {
+      const el = document.getElementById('baseurl-modal-message');
+      if (!el) return;
+      el.className = 'alert alert-' + type + ' mt-3 mb-0';
+      el.textContent = message;
+      el.classList.remove('d-none');
+    }
+
+    function clearBaseUrlModalMessage() {
+      const el = document.getElementById('baseurl-modal-message');
+      if (!el) return;
+      el.classList.add('d-none');
+      el.textContent = '';
+    }
+
+    function openBaseUrlModal() {
+      const backdrop = document.getElementById('baseurl-modal-backdrop');
+      const input = document.getElementById('baseurl-domain-input');
+      if (!backdrop || !input) return;
+
+      clearBaseUrlModalMessage();
+      input.value = extractDomainFromBaseUrl(currentBaseUrl);
+      backdrop.classList.add('show');
+      backdrop.setAttribute('aria-hidden', 'false');
+      setTimeout(() => input.focus(), 50);
+    }
+
+    function closeBaseUrlModal() {
+      const backdrop = document.getElementById('baseurl-modal-backdrop');
+      if (!backdrop) return;
+      backdrop.classList.remove('show');
+      backdrop.setAttribute('aria-hidden', 'true');
+      clearBaseUrlModalMessage();
+    }
+
+    function saveBaseUrlFromModal() {
+      const input = document.getElementById('baseurl-domain-input');
+      const saveBtn = document.querySelector('#baseurl-modal-backdrop .btn.btn-primary');
+      const rawDomain = String(input ? input.value : '').trim();
+
+      if (!rawDomain) {
+        setBaseUrlModalMessage('Digite um dominio valido.', 'warning');
+        return;
+      }
+
+      const nextBaseUrl = buildBaseUrlFromDomain(rawDomain);
+      if (!nextBaseUrl) {
+        setBaseUrlModalMessage('Nao foi possivel montar a URL base.', 'danger');
+        return;
+      }
+
+      try {
+        if (saveBtn) {
+          saveBtn.disabled = true;
+          saveBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Salvando...';
+        }
+
+        if (typeof AndroidPOS !== 'undefined' && typeof AndroidPOS.saveConnectionConfig === 'function') {
+          AndroidPOS.saveConnectionConfig(JSON.stringify({
+            baseUrl: nextBaseUrl,
+            selectedPrinter: selectedPrinter
+          }));
+        }
+
+        try {
+          localStorage.setItem('pos_base_url', nextBaseUrl);
+        } catch (storageErr) {
+          console.warn('Falha ao persistir baseUrl localmente:', storageErr);
+        }
+
+        currentBaseUrl = nextBaseUrl;
+        document.getElementById('config-base-url').textContent = nextBaseUrl;
+        setBaseUrlModalMessage('URL base atualizada. Recarregando com o novo servidor...', 'success');
+        console.log('[WP] baseUrl atualizado para:', nextBaseUrl);
+
+        setTimeout(() => {
+          closeBaseUrlModal();
+          window.location.href = getReloadConnectionUrl();
+        }, 900);
+      } catch (err) {
+        console.error('Erro ao salvar URL base:', err);
+        setBaseUrlModalMessage('Erro ao salvar a URL base: ' + err.message, 'danger');
+        if (saveBtn) {
+          saveBtn.disabled = false;
+          saveBtn.innerHTML = '<i class="fas fa-save me-1"></i>Salvar e recarregar';
+        }
+      }
+    }
+
+    // ========================================
+    // GLOBAL STATE
+    // ========================================
+    let wisePadConnected = false;
+    let wisePadInfo = null;
+    let selectedPrinter = null;
+    let printerList = [];
+    let wisePadConnectStartedAt = 0;
+    let wisePadLongWaitTimer = null;
+    let wisePadFirmwareFlowActive = false;
+    const WISEPAD_FW_UPDATE_STATE_KEY = 'pos_wisepad_fw_update_state';
+
+    function saveWisePadFirmwareUpdateState(state) {
+      try {
+        const payload = {
+          v: 1,
+          ts: Date.now(),
+          status: String(state && state.status || 'idle'),
+          percent: Number.isFinite(Number(state && state.percent)) ? Number(state.percent) : null,
+          message: String(state && state.message || '')
+        };
+        localStorage.setItem(WISEPAD_FW_UPDATE_STATE_KEY, JSON.stringify(payload));
+      } catch (e) {
+        console.warn('Falha ao persistir estado de firmware:', e);
+      }
+    }
+
+    function readWisePadFirmwareUpdateState() {
+      try {
+        const raw = localStorage.getItem(WISEPAD_FW_UPDATE_STATE_KEY);
+        if (!raw) return null;
+        const payload = JSON.parse(raw);
+        if (!payload || typeof payload !== 'object') return null;
+        return payload;
+      } catch (e) {
+        console.warn('Falha ao ler estado persistido de firmware:', e);
+        return null;
+      }
+    }
+
+    function restoreWisePadFirmwareFlowFromStorage() {
+      const persisted = readWisePadFirmwareUpdateState();
+      if (!persisted) {
+        wisePadFirmwareFlowActive = false;
+        return false;
+      }
+
+      const status = String(persisted.status || '').toLowerCase();
+      if (status !== 'in_progress') {
+        wisePadFirmwareFlowActive = false;
+        return false;
+      }
+
+      wisePadFirmwareFlowActive = true;
+      const persistedPercent = Number.isFinite(Number(persisted.percent)) ? Number(persisted.percent) : null;
+      const persistedMessage = String(persisted.message || 'Atualização de firmware em andamento...');
+
+      // Guard-rail definitivo: se o firmware já estava em andamento, a connection page
+      // não pode seguir para auto-check/login até a conclusão. Remover este bloqueio
+      // reabre a regressão recorrente em que o fluxo "continua" durante update.
+      console.log('[WP][FW] estado persistido restaurado:', persisted);
+      showWisePadFirmwareProgress(
+        persistedPercent,
+        persistedMessage,
+        persistedPercent === null,
+        persistedPercent === null ? 'atualizando' : 'aguardando'
+      );
+      showMessage('wisepad-message', '🔄 ' + persistedMessage, 'warning');
+      markWisePadStatusTimeline('firmware_resume', persistedMessage);
+      setAutoCheckPresentation(
+        'Atualização de firmware em andamento',
+        'O WisePad está atualizando firmware. Aguarde a conclusão antes de continuar para o login.',
+        '<i class="fas fa-microchip fa-2x text-info"></i>',
+        false
+      );
+      return true;
+    }
+
+    function markWisePadStatusTimeline(statusType, statusMessage) {
+      const listEl = document.getElementById('wisepad-status-timeline');
+      const stampEl = document.getElementById('wisepad-last-update-at');
+      if (!listEl || !stampEl) return;
+
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const ss = String(now.getSeconds()).padStart(2, '0');
+      const stamp = `${hh}:${mm}:${ss}`;
+
+      const li = document.createElement('li');
+      li.textContent = `[${stamp}] ${statusType || 'info'} - ${statusMessage || 'sem mensagem'}`;
+
+      if (listEl.children.length === 1 && listEl.children[0].textContent.includes('Aguardando eventos')) {
+        listEl.innerHTML = '';
+      }
+      listEl.prepend(li);
+
+      while (listEl.children.length > 12) {
+        listEl.removeChild(listEl.lastChild);
+      }
+
+      stampEl.textContent = `ultimo evento ${stamp}`;
+    }
+
+    function showWisePadFirmwareProgress(percent, stageMessage, indeterminate = false, indeterminateLabel = 'aguardando percentual') {
+      const wrap = document.getElementById('wisepad-firmware-progress-wrap');
+      const bar = document.getElementById('wisepad-firmware-progress');
+      const pct = document.getElementById('wisepad-firmware-percent');
+      const stage = document.getElementById('wisepad-firmware-stage');
+      if (!wrap || !bar || !pct || !stage) return;
+
+      wrap.classList.remove('d-none');
+      stage.textContent = stageMessage || 'Atualizando firmware do WisePad...';
+
+      if (indeterminate) {
+        bar.classList.add('progress-bar-striped', 'progress-bar-animated');
+        bar.style.width = '35%';
+        bar.textContent = indeterminateLabel;
+        bar.setAttribute('aria-valuenow', '0');
+        pct.textContent = 'sem %';
+        return;
+      }
+
+      const safe = Math.max(0, Math.min(100, Number(percent || 0)));
+      bar.classList.remove('progress-bar-striped', 'progress-bar-animated');
+      bar.style.width = `${safe}%`;
+      bar.textContent = `${safe}%`;
+      bar.setAttribute('aria-valuenow', String(safe));
+      pct.textContent = `${safe}%`;
+    }
+
+    function hideWisePadFirmwareProgress() {
+      const wrap = document.getElementById('wisepad-firmware-progress-wrap');
+      if (!wrap) return;
+      wrap.classList.add('d-none');
+    }
+
+    function parseProgressPercent(text) {
+      const raw = String(text || '');
+      if (/^\d{1,3}$/.test(raw.trim())) {
+        const direct = Number(raw.trim());
+        return Math.max(0, Math.min(100, direct));
+      }
+      const match = raw.match(/(\d{1,3})\s*%/);
+      if (!match) return null;
+      const value = Number(match[1]);
+      if (!Number.isFinite(value)) return null;
+      return Math.max(0, Math.min(100, value));
+    }
+
+    function detectFirmwareUpdateSignal(statusType, statusMessage) {
+      const t = String(statusType || '').toLowerCase();
+      const m = String(statusMessage || '').toLowerCase();
+
+      if (t.includes('firmware') || t.includes('update') || t.includes('upgrade')) return true;
+      if (m.includes('firmware')) return true;
+      if (m.includes('reader software')) return true;
+      if (m.includes('software update')) return true;
+      if (m.includes('upgrading')) return true;
+      if (m.includes('upgrade')) return true;
+      if (m.includes('atualizando')) return true;
+      if (m.includes('atualizacao')) return true;
+      if (m.includes('atualização')) return true;
+      return false;
+    }
+
+    function isSystemDisconnectDuringFirmware(statusType, statusMessage) {
+      const t = String(statusType || '').toLowerCase();
+      const m = String(statusMessage || '').toLowerCase();
+      const hasUserDisconnectText = m.includes('disconnected by user') || m.includes('cancelled by user');
+      return wisePadFirmwareFlowActive && (t === 'disconnected' || hasUserDisconnectText);
+    }
+
+    function armWisePadLongWaitHint() {
+      if (wisePadLongWaitTimer) clearTimeout(wisePadLongWaitTimer);
+      wisePadLongWaitTimer = setTimeout(() => {
+        if (!wisePadConnected && wisePadConnectStartedAt > 0) {
+          const elapsedSec = Math.floor((Date.now() - wisePadConnectStartedAt) / 1000);
+          showMessage(
+            'wisepad-message',
+            `⌛ Conexao em andamento ha ${elapsedSec}s. Se houver atualizacao de firmware, pode levar alguns minutos.`,
+            'warning'
+          );
+          markWisePadStatusTimeline('connecting', `Conexao longa detectada (${elapsedSec}s)`);
+        }
+      }, 12000);
+    }
+
+    function clearWisePadLongWaitHint() {
+      if (wisePadLongWaitTimer) {
+        clearTimeout(wisePadLongWaitTimer);
+        wisePadLongWaitTimer = null;
+      }
+      wisePadConnectStartedAt = 0;
+    }
+
+    // ========================================
+    // INITIALIZATION
+    // ========================================
+    document.addEventListener('DOMContentLoaded', function() {
+      console.log('🔌 Connection page loaded');
+      console.log('🔌 Connection source:', CONNECTION_SOURCE || 'default');
+      console.log('🔌 STARTUP_MODE:', STARTUP_MODE, '| MANUAL_CONFIG_MODE:', MANUAL_CONFIG_MODE);
+      
+      // Check if AndroidPOS is available
+      if (typeof AndroidPOS === 'undefined') {
+        console.error('❌ AndroidPOS interface não disponível');
+        showMessage('wisepad-message', 'AndroidPOS interface não disponível. Execute no dispositivo Android.', 'danger');
+        showMessage('printer-message', 'AndroidPOS interface não disponível. Execute no dispositivo Android.', 'danger');
+        disableAllButtons();
+        return;
+      }
+
+      const resumedFirmwareFlow = restoreWisePadFirmwareFlowFromStorage();
+
+      // Load current status
+      loadCurrentStatus();
+      
+      // Start auto-check + polling only on STARTUP flow (default ou device_check).
+      if (MANUAL_CONFIG_MODE) {
+        console.log('[WP] ⚙️ MANUAL_CONFIG_MODE ativo: usuario quer editar printer/settings');
+        hideAutoCheck();
+        showMessage('save-message', 'Modo configuracao manual ativo. Ajuste a impressora e salve quando terminar.', 'info');
+      } else if (resumedFirmwareFlow) {
+        // Guard-rail definitivo: firmware em andamento bloqueia continuação do startup.
+        console.log('[WP][FW] ⛔ STARTUP bloqueado: firmware update persistido em andamento');
+      } else if (STARTUP_MODE) {
+        console.log('[WP] 🚀 STARTUP_MODE: iniciando auto-check');
+        startAutoCheck();
+      }
+      
+      // Load device configuration
+      loadDeviceConfig();
+    });
+
+    // ========================================
+    // DEVICE CONFIGURATION
+    // ========================================
+    function loadDeviceConfig() {
+      console.log('📱 Loading device configuration...');
+      
+      try {
+        if (typeof AndroidPOS === 'undefined' || typeof AndroidPOS.getConfig !== 'function') {
+          console.warn('⚠️ AndroidPOS.getConfig não disponível');
+          updateConfigStatus('error', 'Interface não disponível');
+          return;
+        }
+
+        // Get config from AndroidPOS
+        const configStr = AndroidPOS.getConfig();
+        const config = JSON.parse(configStr || '{}');
+        
+        console.log('📦 Device config loaded:', config);
+        currentBaseUrl = config.baseUrl || '';
+        
+        // Update UI with basic config
+        document.getElementById('config-device-id').textContent = config.deviceId || config.device_id || '—';
+        document.getElementById('config-base-url').textContent = config.baseUrl || '—';
+        document.getElementById('config-seller-id').textContent = config.seller_id || config.sellerId || '—';
+        
+        // If we have device_id, fetch more info from server
+        const deviceId = config.deviceId || config.device_id;
+        if (deviceId && config.baseUrl) {
+          fetchPosInfo(deviceId, config.baseUrl);
+        } else {
+          updateConfigStatus('warning', 'Não configurado');
+        }
+        
+      } catch (err) {
+        console.error('❌ Error loading device config:', err);
+        updateConfigStatus('error', 'Erro ao carregar');
+      }
+    }
+
+    function fetchPosInfo(deviceId, baseUrl) {
+      const url = baseUrl.replace(/\/$/, '') + '/pos/apis/get_pos_info.php?posId=' + encodeURIComponent(deviceId);
+      
+      updateConfigStatus('loading', 'Verificando...');
+      
+      fetch(url, {
+        method: 'GET',
+        headers: { 'Content-Type': 'application/json' }
+      })
+      .then(resp => resp.text())
+      .then(raw => {
+        console.log('📡 get_pos_info RAW:', raw);
+        
+        try {
+          const data = JSON.parse(raw);
+          
+          if (data.success) {
+            // Update UI with server data
+            document.getElementById('config-group-name').textContent = data.group_name || '—';
+            document.getElementById('config-store-name').textContent = data.store_name || '—';
+
+            try {
+              localStorage.setItem('pos_device_id', String(deviceId || ''));
+              if (data.group_name) localStorage.setItem('pos_group_name', String(data.group_name));
+              if (data.store_name) localStorage.setItem('pos_store_name', String(data.store_name));
+              if (data.currency) localStorage.setItem('pos_currency', String(data.currency));
+              const resolvedGroupId = String(data.group_id || data.data?.group_id || '');
+              const resolvedSellerId = String(data.data?.seller_id || '');
+              if (resolvedGroupId && resolvedGroupId !== '0') localStorage.setItem('pos_group_id', resolvedGroupId);
+              if (resolvedSellerId && resolvedSellerId !== '0') localStorage.setItem('pos_seller_id', resolvedSellerId);
+            } catch (storageErr) {
+              console.warn('⚠️ Não foi possível persistir contexto local do POS:', storageErr);
+            }
+            
+            // Update seller_id from server response
+            if (data.data && data.data.seller_id) {
+              document.getElementById('config-seller-id').textContent = data.data.seller_id;
+            }
+            
+            const status = data.data?.device_status || data.group_status || 'unknown';
+            
+            if (status === 'authorized' || status === 'active') {
+              updateConfigStatus('success', 'Autorizado');
+            } else if (status === 'pending') {
+              updateConfigStatus('warning', 'Aguardando aprovação');
+            } else {
+              updateConfigStatus('error', status);
+            }
+          } else {
+            updateConfigStatus('error', data.message || 'Erro no servidor');
+          }
+        } catch (err) {
+          console.error('❌ Error parsing response:', err);
+          updateConfigStatus('error', 'Resposta inválida');
+        }
+      })
+      .catch(err => {
+        console.error('❌ Fetch error:', err);
+        updateConfigStatus('error', 'Erro de conexão');
+      });
+    }
+
+    function updateConfigStatus(type, message) {
+      const statusEl = document.getElementById('config-status');
+      
+      statusEl.className = 'badge';
+      
+      switch(type) {
+        case 'success':
+          statusEl.classList.add('bg-success');
+          statusEl.innerHTML = '<i class="fas fa-check-circle me-1"></i>' + message;
+          break;
+        case 'warning':
+          statusEl.classList.add('bg-warning', 'text-dark');
+          statusEl.innerHTML = '<i class="fas fa-exclamation-triangle me-1"></i>' + message;
+          break;
+        case 'error':
+          statusEl.classList.add('bg-danger');
+          statusEl.innerHTML = '<i class="fas fa-times-circle me-1"></i>' + message;
+          break;
+        case 'loading':
+          statusEl.classList.add('bg-secondary');
+          statusEl.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>' + message;
+          break;
+        default:
+          statusEl.classList.add('bg-secondary');
+          statusEl.textContent = message;
+      }
+    }
+
+    function refreshDeviceInfo() {
+      console.log('🔄 Refreshing device info...');
+      loadDeviceConfig();
+    }
+
+    // ========================================
+    // LOAD CURRENT STATUS
+    // ========================================
+    function loadCurrentStatus() {
+      try {
+        // Check WisePad status
+        if (typeof AndroidPOS.isWisePadConnected === 'function') {
+          wisePadConnected = AndroidPOS.isWisePadConnected();
+          if (wisePadConnected) {
+            updateWisePadStatus(true);
+            
+            // Try to get WisePad info
+            if (typeof AndroidPOS.getWisePadInfo === 'function') {
+              const infoJson = AndroidPOS.getWisePadInfo();
+              wisePadInfo = JSON.parse(infoJson);
+              displayWisePadInfo(wisePadInfo);
+            }
+          } else {
+            // NÃO chamar tryAutoReconnectWisePad aqui!
+            // startAutoCheck() já faz isso logo depois, e double-call cancela a busca.
+            console.log('[WP] loadCurrentStatus: WisePad não conectado, aguardando startAutoCheck()');
+          }
+        }
+
+        // Check printer status
+        if (typeof AndroidPOS.getSelectedPrinter === 'function') {
+          const printerJson = AndroidPOS.getSelectedPrinter();
+          if (printerJson) {
+            selectedPrinter = JSON.parse(printerJson);
+            updatePrinterStatus(true, selectedPrinter.name);
+          }
+        }
+      } catch (err) {
+        console.error('Error loading current status:', err);
+      }
+    }
+
+    // ========================================
+    // WISEPAD FUNCTIONS
+    // ========================================
+    function discoverWisePad() {
+      const btn = document.getElementById('btn-discover-wisepad');
+      
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Descobrindo...';
+      
+      showMessage('wisepad-message', '🔍 Procurando dispositivos Bluetooth...', 'info');
+
+      try {
+        if (!requestWisePadDiscovery('manual_button')) {
+          throw new Error('Método discoverReaders não disponível');
+        }
+        
+        // Set timeout to restore button
+        setTimeout(() => {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fas fa-search me-1"></i>Descobrir Dispositivos';
+        }, 5000);
+
+      } catch (err) {
+        console.error('Error discovering WisePad:', err);
+        showMessage('wisepad-message', '❌ Erro: ' + err.message, 'danger');
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-search me-1"></i>Descobrir Dispositivos';
+      }
+    }
+
+    function disconnectWisePad() {
+      try {
+        if (typeof AndroidPOS === 'undefined' || typeof AndroidPOS.disconnectWisePad !== 'function') {
+          throw new Error('Método disconnectWisePad não disponível');
+        }
+
+        AndroidPOS.disconnectWisePad();
+        updateWisePadStatus(false);
+        showMessage('wisepad-message', 'WisePad desconectado.', 'info');
+
+      } catch (err) {
+        console.error('Error disconnecting WisePad:', err);
+        showMessage('wisepad-message', '❌ Erro ao desconectar: ' + err.message, 'danger');
+      }
+    }
+
+    function updateWisePadStatus(connected, isConnecting = false) {
+      wisePadConnected = connected;
+      const statusEl = document.getElementById('wisepad-status');
+      const infoEl = document.getElementById('wisepad-info');
+      const btnDiscover = document.getElementById('btn-discover-wisepad');
+      const btnDisconnect = document.getElementById('btn-disconnect-wisepad');
+
+      if (isConnecting) {
+        statusEl.className = 'badge bg-warning';
+        statusEl.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Conectando...';
+        infoEl.classList.add('d-none');
+        btnDiscover.classList.add('d-none');
+        btnDisconnect.classList.add('d-none');
+      } else if (connected) {
+        statusEl.className = 'badge bg-success';
+        statusEl.innerHTML = '<i class="fas fa-circle me-1"></i>Conectado';
+        infoEl.classList.remove('d-none');
+        btnDiscover.classList.add('d-none');
+        btnDisconnect.classList.remove('d-none');
+      } else {
+        statusEl.className = 'badge bg-danger';
+        statusEl.innerHTML = '<i class="fas fa-circle me-1"></i>Desconectado';
+        infoEl.classList.add('d-none');
+        btnDiscover.classList.remove('d-none');
+        btnDisconnect.classList.add('d-none');
+      }
+    }
+
+    function displayWisePadInfo(info) {
+      document.getElementById('wisepad-model').textContent = info.model || 'WisePad 3';
+      document.getElementById('wisepad-serial').textContent = info.serial || '—';
+      document.getElementById('wisepad-battery').textContent = info.battery ? info.battery + '%' : '—';
+    }
+
+    // Callback from Android when WisePad connects
+    window.onWisePadConnected = function(infoJson) {
+      console.log('✅ WisePad connected:', infoJson);
+      try {
+        console.log('[WP] ✅ onWisePadConnected: limpando autoConnectInFlightSerial=' + autoConnectInFlightSerial);
+        autoConnectInFlightSerial = '';
+        clearWisePadLongWaitHint();
+        wisePadInfo = JSON.parse(infoJson);
+        updateWisePadStatus(true);
+        displayWisePadInfo(wisePadInfo);
+        if (wisePadFirmwareFlowActive) {
+          // Reconnected during firmware — keep progress visible, don't redirect
+          showWisePadFirmwareProgress(null, 'WisePad reconectado. Atualizacao de firmware em andamento...', true, 'reconectando');
+          showMessage('wisepad-message', 'ℹ️ WisePad reconectado. A atualizacao continua — aguarde a conclusão.', 'info');
+          saveWisePadFirmwareUpdateState({ status: 'in_progress', percent: null, message: 'Reconectado. Continuando atualizacao...' });
+          return;
+        }
+        hideWisePadFirmwareProgress();
+        showMessage('wisepad-message', '✅ WisePad connected successfully!', 'success');
+        markWisePadStatusTimeline('connected', 'WisePad conectado com sucesso');
+        // Força verificação mesmo se o timeout já expirou (autoCheckDone=true)
+        checkAndAutoRedirect(true);
+      } catch (err) {
+        console.error('Error parsing WisePad info:', err);
+      }
+    };
+
+    // Callback from Android when WisePad status changes
+    window.onWisePadStatus = function(statusType, statusMessage) {
+      console.log('📡 WisePad status:', statusType, statusMessage);
+      markWisePadStatusTimeline(statusType, statusMessage);
+
+      const normalizedType = String(statusType || '').toLowerCase();
+      const normalizedMessage = String(statusMessage || '').toLowerCase();
+
+      if (normalizedType === 'discovering') {
+        lastDiscoveredReaders = [];
+      }
+
+      const maybeFirmware = detectFirmwareUpdateSignal(statusType, statusMessage);
+      if (maybeFirmware) {
+        const percent = parseProgressPercent(statusMessage);
+        if (percent !== null) {
+          showWisePadFirmwareProgress(percent, statusMessage, false);
+        } else {
+          showWisePadFirmwareProgress(null, statusMessage || 'Atualizando firmware do WisePad...', true);
+        }
+      }
+
+      if (normalizedType === 'firmware_available') {
+        wisePadFirmwareFlowActive = true;
+        const msg = statusMessage || 'Atualizacao de firmware disponivel.';
+        showWisePadFirmwareProgress(null, 'Analisando pacote de atualizacao...', true, 'analisando');
+        showMessage('wisepad-message', '🔎 Analisando atualizacao de firmware...', 'info');
+        markWisePadStatusTimeline('firmware', msg);
+        saveWisePadFirmwareUpdateState({ status: 'in_progress', percent: 0, message: 'Analisando atualizacao...' });
+        return;
+      }
+
+      if (normalizedType === 'firmware_installing') {
+        wisePadFirmwareFlowActive = true;
+        showWisePadFirmwareProgress(null, statusMessage || 'Instalando firmware do WisePad...', true, 'instalando');
+        showMessage('wisepad-message', '🔄 ' + (statusMessage || 'Instalando firmware do WisePad...'), 'warning');
+        saveWisePadFirmwareUpdateState({ status: 'in_progress', percent: null, message: statusMessage || 'Instalando firmware...' });
+        return;
+      }
+
+      if (normalizedType === 'firmware_progress') {
+        wisePadFirmwareFlowActive = true;
+        const progress = parseProgressPercent(statusMessage);
+        const label = progress !== null
+          ? `Atualizando firmware (${progress}%)`
+          : 'Atualizando firmware do WisePad...';
+        showWisePadFirmwareProgress(progress, label, progress === null);
+        showMessage('wisepad-message', '🔄 ' + label, 'warning');
+        saveWisePadFirmwareUpdateState({ status: 'in_progress', percent: progress, message: label });
+        return;
+      }
+
+      if (normalizedType === 'firmware_completed') {
+        wisePadFirmwareFlowActive = false;
+        showWisePadFirmwareProgress(100, statusMessage || 'Firmware atualizado com sucesso.', false);
+        showMessage('wisepad-message', '✅ ' + (statusMessage || 'Firmware atualizado com sucesso.'), 'success');
+        saveWisePadFirmwareUpdateState({ status: 'completed', percent: 100, message: 'Update ok' });
+        setTimeout(() => hideWisePadFirmwareProgress(), 2200);
+        return;
+      }
+
+      if (normalizedType === 'firmware_failed') {
+        wisePadFirmwareFlowActive = false;
+        showWisePadFirmwareProgress(null, statusMessage || 'Falha na atualizacao de firmware.', true, 'falhou');
+        showMessage('wisepad-message', '❌ ' + (statusMessage || 'Falha na atualizacao de firmware.'), 'danger');
+        saveWisePadFirmwareUpdateState({ status: 'failed', percent: null, message: statusMessage || 'Falha no update' });
+        return;
+      }
+
+      if (isSystemDisconnectDuringFirmware(statusType, statusMessage)) {
+        updateWisePadStatus(false, true);
+        showWisePadFirmwareProgress(null, 'Leitor reiniciando para aplicar atualizacao...', true, 'reiniciando');
+        showMessage('wisepad-message', 'ℹ️ O sistema reiniciou o leitor para continuar a atualizacao de firmware.', 'info');
+        saveWisePadFirmwareUpdateState({ status: 'in_progress', percent: null, message: 'Reiniciando leitor para atualizar...' });
+        return;
+      }
+
+      if (normalizedMessage.includes('disconnected by user') && !wisePadFirmwareFlowActive) {
+        statusMessage = 'Leitor desconectado.';
+      }
+      
+      // Update badge based on status type
+      if (normalizedType === 'connected') {
+        clearWisePadLongWaitHint();
+        updateWisePadStatus(true, false);
+        if (wisePadFirmwareFlowActive) {
+          showWisePadFirmwareProgress(null, 'WisePad reconectado. Continuando atualizacao...', true, 'reconectando');
+          showMessage('wisepad-message', 'ℹ️ WisePad reconectado. A atualizacao continua em segundo plano.', 'info');
+          saveWisePadFirmwareUpdateState({ status: 'in_progress', percent: null, message: 'Reconectado. Continuando atualizacao...' });
+        } else {
+          hideWisePadFirmwareProgress();
+          showMessage('wisepad-message', '✅ ' + statusMessage, 'success');
+        }
+        
+        // Refresh WisePad info when connected/reconnected
+        if (typeof AndroidPOS.getWisePadInfo === 'function') {
+          const infoJson = AndroidPOS.getWisePadInfo();
+          try {
+            wisePadInfo = JSON.parse(infoJson);
+            displayWisePadInfo(wisePadInfo);
+          } catch (e) {
+            console.error('Error parsing WisePad info:', e);
+          }
+        }
+      } else if (normalizedType === 'connecting') {
+        if (!wisePadConnectStartedAt) {
+          wisePadConnectStartedAt = Date.now();
+        }
+        armWisePadLongWaitHint();
+        updateWisePadStatus(false, true);
+        showMessage('wisepad-message', '🔄 ' + statusMessage, 'warning');
+      } else if (normalizedType === 'disconnected') {
+        console.log('[WP] ❌ onWisePadStatus disconnected: limpando autoConnectInFlightSerial=' + autoConnectInFlightSerial);
+        autoConnectInFlightSerial = '';
+        clearWisePadLongWaitHint();
+        if (!wisePadFirmwareFlowActive) {
+          hideWisePadFirmwareProgress();
+        }
+        updateWisePadStatus(false, false);
+        showMessage('wisepad-message', '⚠️ ' + statusMessage, 'warning');
+      } else if (normalizedType === 'error') {
+        console.log('[WP] ❌ onWisePadStatus error: limpando autoConnectInFlightSerial=' + autoConnectInFlightSerial);
+        autoConnectInFlightSerial = '';
+        clearWisePadLongWaitHint();
+        if (wisePadFirmwareFlowActive && normalizedMessage.includes('disconnect')) {
+          updateWisePadStatus(false, true);
+          showWisePadFirmwareProgress(null, 'Leitor reiniciando para continuar a atualizacao...', true, 'reiniciando');
+          showMessage('wisepad-message', 'ℹ️ Reconexao automatica durante update de firmware.', 'info');
+          saveWisePadFirmwareUpdateState({ status: 'in_progress', percent: null, message: 'Reconexao automatica durante update...' });
+        } else {
+          updateWisePadStatus(false, false);
+          showMessage('wisepad-message', '❌ ' + statusMessage, 'danger');
+        }
+      } else if (normalizedType === 'warning') {
+        showMessage('wisepad-message', '⚠️ ' + statusMessage, 'warning');
+      } else if (normalizedType === 'info') {
+        showMessage('wisepad-message', 'ℹ️ ' + statusMessage, 'info');
+      } else {
+        showMessage('wisepad-message', statusMessage, 'info');
+      }
+    };
+
+    // Callback from Android when readers are discovered
+    window.onReadersDiscovered = function(readersJson) {
+      console.log('📡 Readers discovered:', readersJson);
+      
+      try {
+        const readers = JSON.parse(readersJson);
+        
+        // ⛔ Se uma conexão já está em flight, ignorar nova descoberta
+        if (autoConnectInFlightSerial) {
+          console.log('[WP] onReadersDiscovered ignorado: conexão em flight para ' + autoConnectInFlightSerial);
+          return;
+        }
+        
+        lastDiscoveredReaders = Array.isArray(readers) ? readers : [];
+
+        if (maybeAutoConnectSavedReader(lastDiscoveredReaders)) {
+          return;
+        }
+
+        displayReadersList(readers);
+
+        if (lastDiscoveredReaders.length > 0) {
+          if (lastSavedReaderSerial) {
+            finishAutoCheckForManualSetup(
+              'Ultimo WisePad indisponivel',
+              'O WisePad salvo (' + lastSavedReaderSerial + ') nao apareceu nesta busca. Escolha um leitor abaixo ou reinicie a busca.',
+              '<i class="fas fa-list-check fa-2x text-primary"></i>'
+            );
+          } else {
+            finishAutoCheckForManualSetup(
+              'Selecione um WisePad',
+              'Nenhum WisePad salvo. Escolha um leitor abaixo para definir o padrao deste POS.',
+              '<i class="fas fa-credit-card fa-2x text-primary"></i>'
+            );
+          }
+        }
+      } catch (err) {
+        console.error('Error parsing readers:', err);
+      }
+    };
+
+    function displayReadersList(readers) {
+      const listEl = document.getElementById('wisepad-readers-list');
+      const containerEl = document.getElementById('wisepad-readers-container');
+      
+      if (!readers || readers.length === 0) {
+        listEl.classList.add('d-none');
+        if (autoCheckDone) {
+          showMessage('wisepad-message', 'ℹ️ Nenhum dispositivo encontrado. Verifique se o WisePad está ligado e com Bluetooth ativo.', 'warning');
+        }
+        return;
+      }
+      
+      listEl.classList.remove('d-none');
+      containerEl.innerHTML = '';
+      
+      readers.forEach(reader => {
+        const readerSerial = normalizeReaderSerial(reader && reader.serialNumber);
+        const isSavedReader = !!lastSavedReaderSerial && readerSerial === lastSavedReaderSerial;
+        const readerCard = document.createElement('div');
+        readerCard.className = 'card mb-2';
+        readerCard.innerHTML = `
+          <div class="card-body py-2">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <strong>${reader.label || 'WisePad'}${isSavedReader ? ' (ultimo salvo)' : ''}</strong><br>
+                <small class="text-muted">Serial: <code>${reader.serialNumber}</code></small>
+              </div>
+              <button class="btn btn-sm btn-success" onclick="connectToReader('${reader.serialNumber}')">
+                <i class="fas fa-plug me-1"></i>Conectar
+              </button>
+            </div>
+          </div>
+        `;
+        containerEl.appendChild(readerCard);
+      });
+      
+      showMessage('wisepad-message', `✅ ${readers.length} dispositivo(s) encontrado(s). Clique em "Conectar" para selecionar.`, 'success');
+    }
+
+    function connectToReader(serialNumber, options = {}) {
+      const normalizedSerial = normalizeReaderSerial(serialNumber);
+      const isAutomatic = !!(options && options.automatic);
+      console.log('🔗 Connecting to reader:', serialNumber, '| automatic:', isAutomatic, '| source:', options && options.source ? options.source : 'manual');
+      
+      try {
+        if (typeof AndroidPOS === 'undefined' || typeof AndroidPOS.connectToReader !== 'function') {
+          throw new Error('Método connectToReader não disponível');
+        }
+
+        autoConnectInFlightSerial = normalizedSerial;
+        lastDiscoveredReaders = []; // Limpar para evitar que retry logic reative durante conexão
+        
+        showMessage(
+          'wisepad-message',
+          (isAutomatic ? '🔄 Reconectando automaticamente ao WisePad ' : '🔗 Conectando ao WisePad ') + serialNumber + '...',
+          'info'
+        );
+        markWisePadStatusTimeline('connecting', (isAutomatic ? 'Reconectando automaticamente ao WisePad ' : 'Conectando ao WisePad ') + serialNumber + '...');
+        wisePadConnectStartedAt = Date.now();
+        armWisePadLongWaitHint();
+
+        if (isAutomatic) {
+          if (wisePadFirmwareFlowActive) {
+            setAutoCheckPresentation(
+              'WisePad atualizando firmware...',
+              'Leitor desconectou durante a atualização. Reconectando automaticamente para continuar o update.',
+              '<i class="fas fa-microchip fa-2x text-info"></i>',
+              false
+            );
+          } else {
+            setAutoCheckPresentation(
+              'Reconectando ao WisePad salvo...',
+              'Encontramos o WisePad salvo (' + normalizedSerial + ') e estamos conectando automaticamente.',
+              '<span class="spinner-border text-primary" style="width:2.5rem;height:2.5rem;" role="status"></span>',
+              false
+            );
+          }
+        }
+
+        AndroidPOS.connectToReader(serialNumber);
+        
+      } catch (err) {
+        console.error('Error connecting to reader:', err);
+        autoConnectInFlightSerial = '';
+        clearWisePadLongWaitHint();
+        showMessage('wisepad-message', '❌ Erro ao conectar: ' + err.message, 'danger');
+      }
+    }
+
+    // ========================================
+    // PRINTER FUNCTIONS
+    // ========================================
+    function listPrinters() {
+      const btn = document.getElementById('btn-list-printers');
+      const listEl = document.getElementById('printer-list');
+      const msgEl = document.getElementById('printer-message');
+      
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Listando...';
+      
+      showMessage('printer-message', '🔍 Procurando impressoras Bluetooth...', 'info');
+
+      try {
+        if (typeof AndroidPOS === 'undefined' || typeof AndroidPOS.listBluetoothPrinters !== 'function') {
+          throw new Error('Método listBluetoothPrinters não disponível');
+        }
+
+        const printersJson = AndroidPOS.listBluetoothPrinters();
+        printerList = JSON.parse(printersJson);
+
+        if (printerList.length === 0) {
+          showMessage('printer-message', '⚠️ Nenhuma impressora Bluetooth encontrada. Verifique se a impressora está pareada e tente novamente.', 'danger');
+          listEl.classList.add('d-none');
+        } else {
+          showMessage('printer-message', '✅ ' + printerList.length + ' impressora(s) encontrada(s). Selecione uma:', 'success');
+          displayPrinterList(printerList);
+          listEl.classList.remove('d-none');
+        }
+
+      } catch (err) {
+        console.error('Error listing printers:', err);
+        showMessage('printer-message', '❌ Erro: ' + err.message, 'danger');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-search me-1"></i>Listar Impressoras';
+      }
+    }
+
+    function displayPrinterList(printers) {
+      const listEl = document.getElementById('printer-list');
+      listEl.innerHTML = '';
+
+      printers.forEach((printer, index) => {
+        const li = document.createElement('li');
+        li.className = 'device-card card mb-2 p-3';
+        
+        // Usar address como identificador único (MAC address)
+        const printerId = printer.address || printer.id;
+        const selectedId = selectedPrinter ? (selectedPrinter.address || selectedPrinter.id) : null;
+        
+        if (selectedPrinter && selectedId === printerId) {
+          li.classList.add('selected', 'border-primary');
+        }
+
+        li.innerHTML = `
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <div class="fw-bold text-dark mb-1">
+                <i class="fas fa-print me-2"></i>${printer.name || 'Impressora Bluetooth'}
+              </div>
+              <div class="small text-muted">
+                <i class="fas fa-bluetooth me-1"></i>MAC: ${printer.address || '—'}
+              </div>
+            </div>
+            <div>
+              ${selectedPrinter && selectedId === printerId ? 
+                '<i class="fas fa-circle-check fa-2x text-success"></i>' : 
+                '<i class="far fa-circle fa-2x text-muted"></i>'}
+            </div>
+          </div>
+        `;
+
+        li.onclick = () => selectPrinter(printer, li);
+        listEl.appendChild(li);
+      });
+    }
+
+    function selectPrinter(printer, element) {
+      // Usar address como identificador único
+      const printerId = printer.address || printer.id;
+      const selectedId = selectedPrinter ? (selectedPrinter.address || selectedPrinter.id) : null;
+      
+      console.log('🖱️ selectPrinter:', printer.name, 'Current:', selectedId, 'New:', printerId);
+      
+      // Se clicar na mesma impressora já selecionada, desmarcar
+      if (selectedPrinter && selectedId === printerId) {
+        console.log('❌ Desmarcando impressora');
+        selectedPrinter = null;
+        displayPrinterList(printerList);
+        updatePrinterStatus(false, null);
+        showMessage('printer-message', 'ℹ️ Seleção removida.', 'info');
+        return;
+      }
+      
+      // Selecionar nova impressora
+      console.log('✅ Selecionando nova impressora');
+      selectedPrinter = printer;
+
+      // Update UI - refresh the entire list to update icons
+      displayPrinterList(printerList);
+
+      // Update status
+      updatePrinterStatus(true, printer.name);
+
+      showMessage('printer-message', '✅ Impressora selecionada: ' + printer.name, 'success');
+    }
+
+    function updatePrinterStatus(selected, name) {
+      const statusEl = document.getElementById('printer-status');
+
+      if (selected) {
+        statusEl.className = 'badge bg-success';
+        statusEl.innerHTML = '<i class="fas fa-circle me-1"></i>' + (name || 'Selecionada');
+        document.getElementById('btn-test-print').classList.remove('d-none');
+      } else {
+        statusEl.className = 'badge bg-secondary';
+        statusEl.innerHTML = '<i class="fas fa-circle me-1"></i>Nenhuma selecionada';
+        document.getElementById('btn-test-print').classList.add('d-none');
+      }
+    }
+
+    function testPrint() {
+      const btn = document.getElementById('btn-test-print');
+      
+      if (!selectedPrinter) {
+        showMessage('printer-message', '⚠️ Selecione uma impressora primeiro.', 'danger');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Imprimindo...';
+      
+      showMessage('printer-message', '🖨️ Enviando teste de impressão...', 'info');
+
+      try {
+        if (typeof AndroidPOS === 'undefined' || typeof AndroidPOS.testBluetoothPrint !== 'function') {
+          throw new Error('Método testBluetoothPrint não disponível');
+        }
+
+        const result = AndroidPOS.testBluetoothPrint(selectedPrinter.address || selectedPrinter.id);
+        
+        if (result === 'success' || result === true) {
+          showMessage('printer-message', '✅ Teste de impressão enviado com sucesso!', 'success');
+        } else {
+          showMessage('printer-message', '⚠️ Teste enviado, verifique a impressora.', 'info');
+        }
+
+      } catch (err) {
+        console.error('Error testing print:', err);
+        showMessage('printer-message', '❌ Erro ao testar: ' + err.message, 'danger');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-flask me-1"></i>Testar Impressão';
+      }
+    }
+
+    // ========================================
+    // SAVE CONFIG
+    // ========================================
+    function saveConfig() {
+      const btn = document.getElementById('btn-save-config');
+      
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Salvando...';
+
+      try {
+        // Save to AndroidPOS
+        if (typeof AndroidPOS !== 'undefined' && typeof AndroidPOS.saveConnectionConfig === 'function') {
+          const config = {
+            wisePadConnected: wisePadConnected,
+            wisePadInfo: wisePadInfo,
+            selectedPrinter: selectedPrinter,
+            baseUrl: currentBaseUrl
+          };
+          AndroidPOS.saveConnectionConfig(JSON.stringify(config));
+        }
+
+        if (wisePadFirmwareFlowActive) {
+          showMessage('save-message', '⚠️ Atualização de firmware em andamento. Não saia desta tela até a conclusão.', 'warning');
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fas fa-save me-2"></i>Salvar e Continuar';
+          return;
+        }
+
+        showMessage('save-message', '✅ Configurações salvas com sucesso!', 'success');
+        
+        // Redirect to login after 1.5 seconds
+        setTimeout(() => {
+          window.location.href = 'login.html';
+        }, 1500);
+
+      } catch (err) {
+        console.error('Error saving config:', err);
+        showMessage('save-message', '❌ Erro ao salvar: ' + err.message, 'danger');
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-save me-2"></i>Salvar e Continuar';
+      }
+    }
+
+    // ========================================
+    // NAVIGATION
+    // ========================================
+    function goBack() {
+      if (typeof AndroidPOS !== 'undefined' && typeof AndroidPOS.navigateBack === 'function') {
+        AndroidPOS.navigateBack();
+      } else {
+        window.history.back();
+      }
+    }
+
+    // ========================================
+    // UTILITIES
+    // ========================================
+    function showMessage(elementId, message, type) {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+
+      el.textContent = message;
+      el.className = 'alert alert-' + type + ' mb-0';
+      el.classList.remove('d-none');
+    }
+
+    function disableAllButtons() {
+      const buttons = document.querySelectorAll('.btn');
+      buttons.forEach(btn => btn.disabled = true);
+    }
+
+    document.addEventListener('click', function(event) {
+      const backdrop = document.getElementById('baseurl-modal-backdrop');
+      if (backdrop && event.target === backdrop) {
+        closeBaseUrlModal();
+      }
+    });
+
+    document.addEventListener('keydown', function(event) {
+      if (event.key === 'Escape') {
+        closeBaseUrlModal();
+      }
+    });
+  </script>
+
+  <!-- AOS Animation Library -->
+  <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+  <script>
+    // Initialize AOS animations
+    AOS.init({
+      duration: 800,
+      easing: 'ease-out-cubic',
+      once: true,
+      offset: 50
+    });
+  </script>
+</body>
+</html>
